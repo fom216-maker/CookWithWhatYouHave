@@ -33,6 +33,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.Property(recipe => recipe.Ingredients).HasColumnName("ingredients").HasMaxLength(2000);
             entity.Property(recipe => recipe.CreatedAt).HasColumnName("created_at");
             entity.Property(recipe => recipe.ScreenJson).HasColumnName("screen_json");
+            entity.Property(recipe => recipe.IsFavorite).HasColumnName("is_favorite");
             entity.HasIndex(recipe => recipe.CreatedAt);
         });
     }

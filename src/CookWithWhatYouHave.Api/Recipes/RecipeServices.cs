@@ -42,7 +42,9 @@ public interface IGeneratedRecipeStore
 
     Task<RecipeScreenResponse?> GetAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<RecipeListResponse> ListAsync(string? search, int take, CancellationToken cancellationToken);
+    Task<RecipeListResponse> ListAsync(string? search, bool onlyFavorites, int take, CancellationToken cancellationToken);
+
+    Task<bool> SetFavoriteAsync(Guid id, bool isFavorite, CancellationToken cancellationToken);
 
     Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken);
 }

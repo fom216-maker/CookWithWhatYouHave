@@ -19,6 +19,9 @@ else if (screen is null)
 }
 else
 {
+    <div class="mb-3">
+        <FavoriteButton RecipeId="screen.Id" Title="@screen.Title" IsFavorite="screen.IsFavorite" />
+    </div>
     <RecipeScreenView RecipeId="screen.Id" Blocks="screen.Blocks" />
 }
 

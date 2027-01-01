@@ -305,8 +305,15 @@ public sealed class RecipeGenerationTests
         public Task<RecipeScreenResponse?> GetAsync(Guid id, CancellationToken cancellationToken) =>
             Task.FromResult<RecipeScreenResponse?>(null);
 
-        public Task<RecipeListResponse> ListAsync(string? search, int take, CancellationToken cancellationToken) =>
+        public Task<RecipeListResponse> ListAsync(
+            string? search,
+            bool onlyFavorites,
+            int take,
+            CancellationToken cancellationToken) =>
             Task.FromResult(new RecipeListResponse([], 0));
+
+        public Task<bool> SetFavoriteAsync(Guid id, bool isFavorite, CancellationToken cancellationToken) =>
+            Task.FromResult(false);
 
         public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken) =>
             Task.FromResult(false);

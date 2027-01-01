@@ -12,6 +12,13 @@
     <button class="btn btn-primary" type="submit" disabled="@(!RendererInfo.IsInteractive)">Buscar</button>
 </form>
 
+<div class="btn-group mb-3" role="group" aria-label="Qué recetas ver">
+    <button class="btn btn-sm @(onlyFavorites ? "btn-outline-primary" : "btn-primary")" type="button" aria-pressed="@(onlyFavorites ? "false" : "true")"
+            @onclick="() => FilterAsync(false)">Todas</button>
+    <button class="btn btn-sm @(onlyFavorites ? "btn-primary" : "btn-outline-primary")" type="button" aria-pressed="@(onlyFavorites ? "true" : "false")"
+            @onclick="() => FilterAsync(true)">Favoritas</button>
+</div>
+
 @if (!string.IsNullOrWhiteSpace(errorMessage))
 {
     <div class="alert alert-danger">@errorMessage</div>
@@ -27,7 +34,7 @@
 else if (list.Items.Count == 0)
 {
     <p class="text-secondary">
-        @(activeSearch.Length == 0 ? "Todavía no hay recetas guardadas." : $"No hay recetas con «{activeSearch}».")
+        @EmptyMessage
     </p>
 }
 else
@@ -41,6 +48,8 @@ else
                     <a href="@($"/recipes/{item.Id}")">@item.Title</a>
                     <div class="small text-secondary">@item.CreatedAt.ToLocalTime().ToString("d 'de' MMMM 'de' yyyy", SpanishCulture)</div>
                 </div>
+                <FavoriteButton RecipeId="item.Id" Title="@item.Title" IsFavorite="item.IsFavorite"
+                                Changed="FavoriteChangedAsync" Failed="FavoriteFailed" />
                 @if (confirmingId == item.Id)
                 {
                     <span>¿Borrar esta receta?</span>

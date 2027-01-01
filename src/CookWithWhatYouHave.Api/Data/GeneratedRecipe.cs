@@ -11,4 +11,6 @@ public sealed class GeneratedRecipe
     public DateTimeOffset CreatedAt { get; set; }
 
     public string ScreenJson { get; set; } = "";
+
+    public bool IsFavorite { get; set; }
 }

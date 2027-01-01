@@ -43,16 +43,47 @@ public static class RecipeEndpoints
 
         app.MapGet("/recipes", async (
                 string? search,
+                bool? favorites,
                 int? take,
                 IGeneratedRecipeStore store,
                 CancellationToken cancellationToken) =>
             {
-                var list = await store.ListAsync(search, Math.Clamp(take ?? 12, 1, 200), cancellationToken);
+                var list = await store.ListAsync(
+                    search,
+                    favorites ?? false,
+                    Math.Clamp(take ?? 12, 1, 200),
+                    cancellationToken);
                 return Results.Ok(list);
             })
             .WithName("ListRecipes")
-            .WithSummary("List generated recipes, newest first, optionally filtered by title or ingredient.")
+            .WithSummary("List generated recipes, newest first, optionally filtered by title, ingredient or favorites.")
             .Produces<RecipeListResponse>(StatusCodes.Status200OK);
+
+        app.MapPut("/recipes/{id:guid}/favorite", async (
+                Guid id,
+                IGeneratedRecipeStore store,
+                CancellationToken cancellationToken) =>
+            {
+                var updated = await store.SetFavoriteAsync(id, true, cancellationToken);
+                return updated ? Results.NoContent() : Results.NotFound();
+            })
+            .WithName("AddFavorite")
+            .WithSummary("Mark a generated recipe as favorite.")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        app.MapDelete("/recipes/{id:guid}/favorite", async (
+                Guid id,
+                IGeneratedRecipeStore store,
+                CancellationToken cancellationToken) =>
+            {
+                var updated = await store.SetFavoriteAsync(id, false, cancellationToken);
+                return updated ? Results.NoContent() : Results.NotFound();
+            })
+            .WithName("RemoveFavorite")
+            .WithSummary("Remove a generated recipe from favorites.")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         app.MapDelete("/recipes/{id:guid}", async (
                 Guid id,

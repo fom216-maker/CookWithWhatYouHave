@@ -1,0 +1,71 @@
+@inject IHttpClientFactory HttpClientFactory
+
+<button class="btn btn-sm @(isFavorite ? "btn-primary" : "btn-outline-primary")" type="button"
+        aria-pressed="@(isFavorite ? "true" : "false")" aria-label="@($"Favorita: {Title}")"
+        disabled="@isSaving" @onclick="ToggleAsync">
+    @(isFavorite ? "♥ Favorita" : "♡ Favorita")
+</button>
+
+@code {
+    private bool isFavorite;
+    private bool isSaving;
+    private (Guid Id, bool IsFavorite)? received;
+
+    [Parameter, EditorRequired]
+    public Guid RecipeId { get; set; }
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    public bool IsFavorite { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> Changed { get; set; }
+
+    [Parameter]
+    public EventCallback Failed { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (received != (RecipeId, IsFavorite))
+        {
+            received = (RecipeId, IsFavorite);
+            isFavorite = IsFavorite;
+        }
+    }
+
+    private async Task ToggleAsync()
+    {
+        var desired = !isFavorite;
+        var saved = false;
+        isSaving = true;
+
+        try
+        {
+            var client = HttpClientFactory.CreateClient("Api");
+            var url = $"/recipes/{RecipeId}/favorite";
+            using var response = desired
+                ? await client.PutAsync(url, null)
+                : await client.DeleteAsync(url);
+            saved = response.IsSuccessStatusCode;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException)
+        {
+        }
+        finally
+        {
+            isSaving = false;
+        }
+
+        if (saved)
+        {
+            isFavorite = desired;
+            await Changed.InvokeAsync(desired);
+        }
+        else
+        {
+            await Failed.InvokeAsync();
+        }
+    }
+}

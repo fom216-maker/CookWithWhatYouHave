@@ -25,18 +25,33 @@ public sealed class GeneratedRecipeStore(AppDbContext context) : IGeneratedRecip
 
     public async Task<RecipeScreenResponse?> GetAsync(Guid id, CancellationToken cancellationToken)
     {
-        var json = await context.GeneratedRecipes
+        var saved = await context.GeneratedRecipes
             .AsNoTracking()
             .Where(recipe => recipe.Id == id)
-            .Select(recipe => recipe.ScreenJson)
+            .Select(recipe => new { recipe.ScreenJson, recipe.IsFavorite })
             .FirstOrDefaultAsync(cancellationToken);
 
-        return json is null ? null : JsonSerializer.Deserialize<RecipeScreenResponse>(json, JsonOptions);
+        if (saved is null)
+        {
+            return null;
+        }
+
+        var screen = JsonSerializer.Deserialize<RecipeScreenResponse>(saved.ScreenJson, JsonOptions);
+        return screen is null ? null : screen with { IsFavorite = saved.IsFavorite };
     }
 
-    public async Task<RecipeListResponse> ListAsync(string? search, int take, CancellationToken cancellationToken)
+    public async Task<RecipeListResponse> ListAsync(
+        string? search,
+        bool onlyFavorites,
+        int take,
+        CancellationToken cancellationToken)
     {
         var recipes = context.GeneratedRecipes.AsNoTracking();
+        if (onlyFavorites)
+        {
+            recipes = recipes.Where(recipe => recipe.IsFavorite);
+        }
+
         if (!string.IsNullOrWhiteSpace(search))
         {
             var pattern = $"%{EscapeLike(search.Trim())}%";
@@ -49,10 +64,21 @@ public sealed class GeneratedRecipeStore(AppDbContext context) : IGeneratedRecip
         var items = await recipes
             .OrderByDescending(recipe => recipe.CreatedAt)
             .Take(take)
-            .Select(recipe => new RecipeListItemResponse(recipe.Id, recipe.Title, recipe.CreatedAt))
+            .Select(recipe => new RecipeListItemResponse(recipe.Id, recipe.Title, recipe.CreatedAt, recipe.IsFavorite))
             .ToListAsync(cancellationToken);
 
         return new RecipeListResponse(items, total);
+    }
+
+    public async Task<bool> SetFavoriteAsync(Guid id, bool isFavorite, CancellationToken cancellationToken)
+    {
+        var updated = await context.GeneratedRecipes
+            .Where(recipe => recipe.Id == id)
+            .ExecuteUpdateAsync(
+                update => update.SetProperty(recipe => recipe.IsFavorite, isFavorite),
+                cancellationToken);
+
+        return updated > 0;
     }
 
     public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken)

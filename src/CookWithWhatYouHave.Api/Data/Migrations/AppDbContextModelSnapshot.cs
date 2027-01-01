@@ -42,6 +42,10 @@ namespace CookWithWhatYouHave.Api.Data.Migrations
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("ingredients");
 
+                    b.Property<bool>("IsFavorite")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_favorite");
+
                     b.Property<string>("ScreenJson")
                         .IsRequired()
                         .HasColumnType("text")

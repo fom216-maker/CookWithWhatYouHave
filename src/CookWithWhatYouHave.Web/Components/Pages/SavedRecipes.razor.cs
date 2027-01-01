@@ -17,11 +17,20 @@ public partial class SavedRecipes : IAsyncDisposable
     private readonly CancellationTokenSource disposal = new();
     private string? searchText;
     private string activeSearch = "";
+    private bool onlyFavorites;
     private int take = PageSize;
     private bool isLoading;
     private string? errorMessage;
     private Guid? confirmingId;
     private RecipeListResponse? list;
+
+    private string EmptyMessage => (activeSearch.Length > 0, onlyFavorites) switch
+    {
+        (true, true) => $"No hay favoritas con «{activeSearch}».",
+        (true, false) => $"No hay recetas con «{activeSearch}».",
+        (false, true) => "Todavía no has marcado ninguna receta como favorita.",
+        _ => "Todavía no hay recetas guardadas."
+    };
 
     protected override Task OnInitializedAsync() => LoadAsync();
 
@@ -32,6 +41,17 @@ public partial class SavedRecipes : IAsyncDisposable
         return LoadAsync();
     }
 
+    private Task FilterAsync(bool favorites)
+    {
+        onlyFavorites = favorites;
+        take = PageSize;
+        return LoadAsync();
+    }
+
+    private Task FavoriteChangedAsync() => LoadAsync();
+
+    private void FavoriteFailed() => errorMessage = "No se ha podido cambiar la favorita.";
+
     private Task ShowMoreAsync()
     {
         take = Math.Min(take + PageSize, MaxTake);
@@ -41,6 +61,7 @@ public partial class SavedRecipes : IAsyncDisposable
     private async Task LoadAsync()
     {
         var requestedSearch = activeSearch;
+        var requestedFavorites = onlyFavorites;
         isLoading = true;
         errorMessage = null;
         confirmingId = null;
@@ -49,11 +70,11 @@ public partial class SavedRecipes : IAsyncDisposable
         {
             var client = HttpClientFactory.CreateClient("Api");
             var result = await client.GetFromJsonAsync<RecipeListResponse>(
-                $"/recipes?take={take}&search={Uri.EscapeDataString(requestedSearch)}",
+                $"/recipes?take={take}&favorites={(requestedFavorites ? "true" : "false")}&search={Uri.EscapeDataString(requestedSearch)}",
                 JsonOptions,
                 disposal.Token);
 
-            if (requestedSearch == activeSearch)
+            if (requestedSearch == activeSearch && requestedFavorites == onlyFavorites)
             {
                 list = result;
             }
