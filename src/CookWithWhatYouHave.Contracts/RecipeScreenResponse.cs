@@ -6,5 +6,5 @@ public sealed record RecipeScreenResponse(Guid Id, string Title, IReadOnlyList<U
 /// <summary>A saved recipe shown in the recent list.</summary>
 public sealed record RecipeListItemResponse(Guid Id, string Title, DateTimeOffset CreatedAt);
 
-/// <summary>Recent generated recipes.</summary>
-public sealed record RecipeListResponse(IReadOnlyList<RecipeListItemResponse> Items);
+/// <summary>A page of saved recipes, newest first, and how many match in total.</summary>
+public sealed record RecipeListResponse(IReadOnlyList<RecipeListItemResponse> Items, int Total);

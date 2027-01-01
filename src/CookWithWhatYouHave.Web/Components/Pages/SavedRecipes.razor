@@ -1,0 +1,61 @@
+@page "/recipes"
+@inject IHttpClientFactory HttpClientFactory
+
+<PageTitle>Recetas guardadas</PageTitle>
+
+<h1 class="h3">Recetas guardadas</h1>
+
+<form class="input-group my-3" role="search" @onsubmit="SearchAsync">
+    <input class="form-control" type="search" maxlength="200" placeholder="Busca por título o ingrediente"
+           aria-label="Buscar recetas" @bind="searchText" />
+    <button class="btn btn-primary" type="submit" disabled="@(!RendererInfo.IsInteractive)">Buscar</button>
+</form>
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (list is null)
+{
+    if (isLoading)
+    {
+        <div class="alert alert-info">Cargando las recetas…</div>
+    }
+}
+else if (list.Items.Count == 0)
+{
+    <p class="text-secondary">
+        @(activeSearch.Length == 0 ? "Todavía no hay recetas guardadas." : $"No hay recetas con «{activeSearch}».")
+    </p>
+}
+else
+{
+    <p class="text-secondary">Mostrando @list.Items.Count de @list.Total</p>
+    <ul class="list-group">
+        @foreach (var item in list.Items)
+        {
+            <li class="list-group-item d-flex flex-wrap align-items-center gap-2" @key="item.Id">
+                <div class="flex-grow-1">
+                    <a href="@($"/recipes/{item.Id}")">@item.Title</a>
+                    <div class="small text-secondary">@item.CreatedAt.ToLocalTime().ToString("d 'de' MMMM 'de' yyyy", SpanishCulture)</div>
+                </div>
+                @if (confirmingId == item.Id)
+                {
+                    <span>¿Borrar esta receta?</span>
+                    <button class="btn btn-sm btn-danger" type="button" disabled="@isLoading" @onclick="() => DeleteAsync(item.Id)">Sí, borrar</button>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" disabled="@isLoading" @onclick="() => confirmingId = null">No</button>
+                }
+                else
+                {
+                    <button class="btn btn-sm btn-outline-danger" type="button" aria-label="@($"Borrar {item.Title}")"
+                            @onclick="() => confirmingId = item.Id">Borrar</button>
+                }
+            </li>
+        }
+    </ul>
+    @if (list.Items.Count < list.Total && take < MaxTake)
+    {
+        <button class="btn btn-outline-primary mt-3" type="button" disabled="@isLoading" @onclick="ShowMoreAsync">Ver más</button>
+    }
+}

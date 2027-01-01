@@ -34,13 +34,36 @@ public sealed class GeneratedRecipeStore(AppDbContext context) : IGeneratedRecip
         return json is null ? null : JsonSerializer.Deserialize<RecipeScreenResponse>(json, JsonOptions);
     }
 
-    public async Task<IReadOnlyList<RecipeListItemResponse>> ListAsync(int take, CancellationToken cancellationToken)
+    public async Task<RecipeListResponse> ListAsync(string? search, int take, CancellationToken cancellationToken)
     {
-        return await context.GeneratedRecipes
-            .AsNoTracking()
+        var recipes = context.GeneratedRecipes.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = $"%{EscapeLike(search.Trim())}%";
+            recipes = recipes.Where(recipe =>
+                EF.Functions.ILike(recipe.Title, pattern, "\\")
+                || EF.Functions.ILike(recipe.Ingredients, pattern, "\\"));
+        }
+
+        var total = await recipes.CountAsync(cancellationToken);
+        var items = await recipes
             .OrderByDescending(recipe => recipe.CreatedAt)
             .Take(take)
             .Select(recipe => new RecipeListItemResponse(recipe.Id, recipe.Title, recipe.CreatedAt))
             .ToListAsync(cancellationToken);
+
+        return new RecipeListResponse(items, total);
     }
+
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var deleted = await context.GeneratedRecipes
+            .Where(recipe => recipe.Id == id)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        return deleted > 0;
+    }
+
+    private static string EscapeLike(string text) =>
+        text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 }

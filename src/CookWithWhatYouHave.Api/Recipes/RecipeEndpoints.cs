@@ -42,14 +42,29 @@ public static class RecipeEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         app.MapGet("/recipes", async (
+                string? search,
+                int? take,
                 IGeneratedRecipeStore store,
                 CancellationToken cancellationToken) =>
             {
-                var items = await store.ListAsync(12, cancellationToken);
-                return Results.Ok(new RecipeListResponse(items));
+                var list = await store.ListAsync(search, Math.Clamp(take ?? 12, 1, 200), cancellationToken);
+                return Results.Ok(list);
             })
             .WithName("ListRecipes")
-            .WithSummary("List recently generated recipes.")
+            .WithSummary("List generated recipes, newest first, optionally filtered by title or ingredient.")
             .Produces<RecipeListResponse>(StatusCodes.Status200OK);
+
+        app.MapDelete("/recipes/{id:guid}", async (
+                Guid id,
+                IGeneratedRecipeStore store,
+                CancellationToken cancellationToken) =>
+            {
+                var deleted = await store.DeleteAsync(id, cancellationToken);
+                return deleted ? Results.NoContent() : Results.NotFound();
+            })
+            .WithName("DeleteRecipe")
+            .WithSummary("Delete a previously generated recipe.")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 }
