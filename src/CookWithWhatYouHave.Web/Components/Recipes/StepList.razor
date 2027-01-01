@@ -7,30 +7,67 @@
         }
         else
         {
-            <ol class="list-group list-group-numbered">
-                @foreach (var step in Steps)
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <progress class="flex-grow-1" max="@Steps.Count" value="@done.Count" aria-label="Pasos hechos"></progress>
+                <span class="text-secondary">@done.Count de @Steps.Count</span>
+                @if (done.Count > 0)
                 {
-                    <li class="list-group-item" @key="step.Order">
-                        <div>@step.Instruction</div>
-                        @if (!string.IsNullOrWhiteSpace(step.Temperature) || !string.IsNullOrWhiteSpace(step.Duration))
-                        {
-                            <div class="text-secondary">
-                                @step.Temperature
-                                @if (!string.IsNullOrWhiteSpace(step.Temperature) && !string.IsNullOrWhiteSpace(step.Duration))
-                                {
-                                    <span> · </span>
-                                }
-                                @step.Duration
-                            </div>
-                        }
+                    <button class="btn btn-sm btn-outline-secondary" type="button" @onclick="done.Clear">Reiniciar</button>
+                }
+            </div>
+            <ol class="list-group list-group-numbered">
+                @for (var index = 0; index < Steps.Count; index++)
+                {
+                    var position = index;
+                    var step = Steps[position];
+                    var isDone = done.Contains(position);
+                    <li class="list-group-item d-flex gap-2 @(isDone ? "text-secondary" : null)" @key="position">
+                        <label class="flex-grow-1" for="@($"{idPrefix}-{position}")">
+                            <span class="d-block @(isDone ? "text-decoration-line-through" : null)">@step.Instruction</span>
+                            @if (!string.IsNullOrWhiteSpace(step.Temperature) || !string.IsNullOrWhiteSpace(step.Duration))
+                            {
+                                <span class="d-block text-secondary">
+                                    @string.Join(" · ", new[] { step.Temperature, step.Duration }.Where(text => !string.IsNullOrWhiteSpace(text)))
+                                </span>
+                            }
+                        </label>
+                        <input id="@($"{idPrefix}-{position}")" class="form-check-input flex-shrink-0" type="checkbox"
+                               checked="@isDone" @onchange="() => Toggle(position)" />
                     </li>
                 }
             </ol>
+            @if (done.Count == Steps.Count)
+            {
+                <p class="text-success mt-3 mb-0">¡Receta terminada, buen provecho!</p>
+            }
         }
     </div>
 </section>
 
 @code {
+    private readonly string idPrefix = $"step-{Guid.NewGuid():N}";
+    private readonly HashSet<int> done = [];
+    private IReadOnlyList<RecipeStepItem>? currentSteps;
+
     [Parameter, EditorRequired]
     public IReadOnlyList<RecipeStepItem> Steps { get; set; } = [];
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(currentSteps, Steps))
+        {
+            return;
+        }
+
+        currentSteps = Steps;
+        done.Clear();
+    }
+
+    private void Toggle(int position)
+    {
+        if (!done.Remove(position))
+        {
+            done.Add(position);
+        }
+    }
 }
