@@ -41,8 +41,8 @@ public sealed class GeneratedRecipeStore(AppDbContext context) : IGeneratedRecip
         {
             var pattern = $"%{EscapeLike(search.Trim())}%";
             recipes = recipes.Where(recipe =>
-                EF.Functions.ILike(recipe.Title, pattern, "\\")
-                || EF.Functions.ILike(recipe.Ingredients, pattern, "\\"));
+                EF.Functions.ILike(EF.Functions.Unaccent(recipe.Title), EF.Functions.Unaccent(pattern), "\\")
+                || EF.Functions.ILike(EF.Functions.Unaccent(recipe.Ingredients), EF.Functions.Unaccent(pattern), "\\"));
         }
 
         var total = await recipes.CountAsync(cancellationToken);
