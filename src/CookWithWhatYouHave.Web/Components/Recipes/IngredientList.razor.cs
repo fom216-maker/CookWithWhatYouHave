@@ -8,8 +8,12 @@ public partial class IngredientList
     private readonly string idPrefix = $"missing-{Guid.NewGuid():N}";
     private readonly HashSet<int> bought = [];
     private IReadOnlyList<string>? currentMissing;
+    private bool marksLoaded;
     private IJSObjectReference? module;
     private string? copyMessage;
+
+    [Parameter, EditorRequired]
+    public Guid RecipeId { get; set; }
 
     [Parameter, EditorRequired]
     public IReadOnlyList<string> Used { get; set; } = [];
@@ -26,10 +30,28 @@ public partial class IngredientList
 
         currentMissing = Missing;
         bought.Clear();
+        marksLoaded = false;
         copyMessage = null;
     }
 
-    private void Toggle(int position)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (marksLoaded)
+        {
+            return;
+        }
+
+        marksLoaded = true;
+        var missing = Missing;
+        var saved = await Marks.LoadAsync(RecipeId, RecipeMarks.Shopping);
+        if (ReferenceEquals(missing, Missing) && saved.Length > 0)
+        {
+            bought.UnionWith(saved.Where(position => position >= 0 && position < missing.Count));
+            StateHasChanged();
+        }
+    }
+
+    private async Task ToggleAsync(int position)
     {
         if (!bought.Remove(position))
         {
@@ -37,6 +59,7 @@ public partial class IngredientList
         }
 
         copyMessage = null;
+        await Marks.SaveAsync(RecipeId, RecipeMarks.Shopping, bought);
     }
 
     private async Task CopyPendingAsync()

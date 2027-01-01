@@ -1,10 +1,12 @@
 using CookWithWhatYouHave.Web.Components;
+using CookWithWhatYouHave.Web.Components.Recipes;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddScoped<RecipeMarks>();
 
 var apiBaseUrl = builder.Configuration["Api:BaseUrl"]
     ?? throw new InvalidOperationException("Api:BaseUrl is not configured.");

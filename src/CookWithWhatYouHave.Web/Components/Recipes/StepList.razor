@@ -1,3 +1,5 @@
+@inject RecipeMarks Marks
+
 <section class="card mb-3">
     <div class="card-body">
         <h2 class="h5 card-title">Pasos</h2>
@@ -12,7 +14,7 @@
                 <span class="text-secondary">@done.Count de @Steps.Count</span>
                 @if (done.Count > 0)
                 {
-                    <button class="btn btn-sm btn-outline-secondary" type="button" @onclick="done.Clear">Reiniciar</button>
+                    <button class="btn btn-sm btn-outline-secondary" type="button" @onclick="ResetAsync">Reiniciar</button>
                 }
             </div>
             <ol class="list-group list-group-numbered">
@@ -32,7 +34,7 @@
                             }
                         </label>
                         <input id="@($"{idPrefix}-{position}")" class="form-check-input flex-shrink-0" type="checkbox"
-                               checked="@isDone" @onchange="() => Toggle(position)" />
+                               checked="@isDone" @onchange="() => ToggleAsync(position)" />
                     </li>
                 }
             </ol>
@@ -48,6 +50,10 @@
     private readonly string idPrefix = $"step-{Guid.NewGuid():N}";
     private readonly HashSet<int> done = [];
     private IReadOnlyList<RecipeStepItem>? currentSteps;
+    private bool marksLoaded;
+
+    [Parameter, EditorRequired]
+    public Guid RecipeId { get; set; }
 
     [Parameter, EditorRequired]
     public IReadOnlyList<RecipeStepItem> Steps { get; set; } = [];
@@ -61,13 +67,39 @@
 
         currentSteps = Steps;
         done.Clear();
+        marksLoaded = false;
     }
 
-    private void Toggle(int position)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (marksLoaded)
+        {
+            return;
+        }
+
+        marksLoaded = true;
+        var steps = Steps;
+        var saved = await Marks.LoadAsync(RecipeId, RecipeMarks.Steps);
+        if (ReferenceEquals(steps, Steps) && saved.Length > 0)
+        {
+            done.UnionWith(saved.Where(position => position >= 0 && position < steps.Count));
+            StateHasChanged();
+        }
+    }
+
+    private Task ResetAsync()
+    {
+        done.Clear();
+        return Marks.SaveAsync(RecipeId, RecipeMarks.Steps, done);
+    }
+
+    private async Task ToggleAsync(int position)
     {
         if (!done.Remove(position))
         {
             done.Add(position);
         }
+
+        await Marks.SaveAsync(RecipeId, RecipeMarks.Steps, done);
     }
 }

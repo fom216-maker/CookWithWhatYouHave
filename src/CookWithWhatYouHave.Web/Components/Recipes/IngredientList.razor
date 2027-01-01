@@ -1,5 +1,6 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JS
+@inject RecipeMarks Marks
 
 <section class="card mb-3">
     <div class="card-body">
@@ -34,7 +35,7 @@
                         var position = index;
                         <div class="form-check" @key="position">
                             <input id="@($"{idPrefix}-{position}")" class="form-check-input" type="checkbox"
-                                   checked="@bought.Contains(position)" @onchange="() => Toggle(position)" />
+                                   checked="@bought.Contains(position)" @onchange="() => ToggleAsync(position)" />
                             <label class="form-check-label @(bought.Contains(position) ? "text-decoration-line-through text-secondary" : null)"
                                    for="@($"{idPrefix}-{position}")">@Missing[position]</label>
                         </div>

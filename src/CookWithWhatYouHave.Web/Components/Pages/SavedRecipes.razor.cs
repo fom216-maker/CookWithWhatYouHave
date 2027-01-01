@@ -99,6 +99,7 @@ public partial class SavedRecipes : IAsyncDisposable
             isLoading = false;
         }
 
+        await Marks.ClearAsync(id);
         await LoadAsync();
     }
 

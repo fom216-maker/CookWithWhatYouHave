@@ -22,10 +22,10 @@ else
                 <ProductAlert @key="index" ProductName="@alert.ProductName" NutriScore="@alert.NutriScore" NovaGroup="alert.NovaGroup" Message="@alert.Message" />
                 break;
             case IngredientListBlock ingredients:
-                <IngredientList @key="index" Used="ingredients.Used" Missing="ingredients.Missing" />
+                <IngredientList @key="index" RecipeId="RecipeId" Used="ingredients.Used" Missing="ingredients.Missing" />
                 break;
             case StepListBlock steps:
-                <StepList @key="index" Steps="steps.Steps" />
+                <StepList @key="index" RecipeId="RecipeId" Steps="steps.Steps" />
                 break;
             case PriceComparisonBlock prices:
                 <PriceComparison @key="index" CheapestRetailer="@prices.CheapestRetailer" Total="prices.Total" Retailers="prices.Retailers" />
@@ -35,6 +35,9 @@ else
 }
 
 @code {
+    [Parameter, EditorRequired]
+    public Guid RecipeId { get; set; }
+
     [Parameter, EditorRequired]
     public IReadOnlyList<UiBlock> Blocks { get; set; } = [];
 }
