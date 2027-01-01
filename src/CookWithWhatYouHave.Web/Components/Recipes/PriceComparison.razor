@@ -1,17 +1,15 @@
-<section class="card mb-3">
-    <div class="card-body">
-        <h2 class="h5 card-title">Lo que falta, por supermercado</h2>
-        <p class="card-text">La cesta más barata está en <strong>@CheapestRetailer</strong>, unos @Format(Total).</p>
-        <ul class="list-group list-group-flush">
-            @foreach (var retailer in Retailers)
-            {
-                <li class="list-group-item d-flex justify-content-between" @key="retailer.Retailer">
-                    <span>@retailer.Retailer</span>
-                    <span>@Format(retailer.Total)</span>
-                </li>
-            }
-        </ul>
-    </div>
+<section class="panel">
+    <h2>Dónde comprarlo</h2>
+    <p>La cesta más barata está en <strong>@CheapestRetailer</strong>, unos @Format(Total).</p>
+    <ul class="ruled-list price-list">
+        @foreach (var retailer in Retailers)
+        {
+            <li class="@(retailer.Retailer == CheapestRetailer ? "cheapest" : null)" @key="retailer.Retailer">
+                <span>@retailer.Retailer</span>
+                <span>@Format(retailer.Total)</span>
+            </li>
+        }
+    </ul>
 </section>
 
 @code {

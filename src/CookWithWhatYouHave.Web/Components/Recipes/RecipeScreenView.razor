@@ -1,43 +1,68 @@
-@if (Blocks.Count == 0)
-{
-    <p class="text-secondary mb-0">Todavía no hay una receta.</p>
-}
-else
-{
-    @for (var index = 0; index < Blocks.Count; index++)
-    {
-        var block = Blocks[index];
-        switch (block)
-        {
-            case RecipeHeroBlock hero:
-                <RecipeHero @key="index" Title="@hero.Title" Summary="@hero.Summary" />
-                break;
-            case LeftoverRescueBlock leftover:
-                <LeftoverRescue @key="index" Pitch="@leftover.Pitch" />
-                break;
-            case PantrySubstitutionBlock pantry:
-                <PantrySubstitution @key="index" Items="pantry.Items" />
-                break;
-            case ProductAlertBlock alert:
-                <ProductAlert @key="index" ProductName="@alert.ProductName" NutriScore="@alert.NutriScore" NovaGroup="alert.NovaGroup" Message="@alert.Message" />
-                break;
-            case IngredientListBlock ingredients:
-                <IngredientList @key="index" RecipeId="RecipeId" Used="ingredients.Used" Missing="ingredients.Missing" />
-                break;
-            case StepListBlock steps:
-                <StepList @key="index" RecipeId="RecipeId" Steps="steps.Steps" />
-                break;
-            case PriceComparisonBlock prices:
-                <PriceComparison @key="index" CheapestRetailer="@prices.CheapestRetailer" Total="prices.Total" Retailers="prices.Retailers" />
-                break;
-        }
-    }
-}
+<article>
+    <RecipeHero RecipeId="Screen.Id" Title="@(hero?.Title ?? Screen.Title)" Summary="@(hero?.Summary ?? "")"
+                IsFavorite="Screen.IsFavorite" TopAction="TopAction" />
+
+    <div class="wrap recipe-body">
+        <div class="recipe-side">
+            @foreach (var block in sideBlocks)
+            {
+                @RenderBlock(block)
+            }
+        </div>
+        <div class="recipe-main">
+            @foreach (var block in mainBlocks)
+            {
+                @RenderBlock(block)
+            }
+        </div>
+    </div>
+</article>
 
 @code {
-    [Parameter, EditorRequired]
-    public Guid RecipeId { get; set; }
+    private RecipeHeroBlock? hero;
+    private IReadOnlyList<UiBlock> sideBlocks = [];
+    private IReadOnlyList<UiBlock> mainBlocks = [];
 
     [Parameter, EditorRequired]
-    public IReadOnlyList<UiBlock> Blocks { get; set; } = [];
+    public RecipeScreenResponse Screen { get; set; } = default!;
+
+    [Parameter]
+    public RenderFragment? TopAction { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        hero = Screen.Blocks.OfType<RecipeHeroBlock>().FirstOrDefault();
+        sideBlocks = Screen.Blocks
+            .Where(block => block is not RecipeHeroBlock && !IsMain(block))
+            .OrderBy(block => block is IngredientListBlock ? 0 : 1)
+            .ToArray();
+        mainBlocks = Screen.Blocks.Where(IsMain).ToArray();
+    }
+
+    private static bool IsMain(UiBlock block) => block is LeftoverRescueBlock or StepListBlock;
+
+    private RenderFragment RenderBlock(UiBlock block) => __builder =>
+    {
+        switch (block)
+        {
+            case LeftoverRescueBlock leftover:
+                <LeftoverRescue Pitch="@leftover.Pitch" />
+                break;
+            case PantrySubstitutionBlock pantry:
+                <PantrySubstitution Items="pantry.Items" />
+                break;
+            case ProductAlertBlock alert:
+                <ProductAlert ProductName="@alert.ProductName" NutriScore="@alert.NutriScore" NovaGroup="alert.NovaGroup" Message="@alert.Message" />
+                break;
+            case IngredientListBlock ingredients:
+                <IngredientList RecipeId="Screen.Id" Used="ingredients.Used" Missing="ingredients.Missing" />
+                break;
+            case StepListBlock steps:
+                <StepList RecipeId="Screen.Id" Steps="steps.Steps" />
+                break;
+            case PriceComparisonBlock prices:
+                <PriceComparison CheapestRetailer="@prices.CheapestRetailer" Total="prices.Total" Retailers="prices.Retailers" />
+                break;
+        }
+    };
 }

@@ -1,18 +1,20 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
-<header class="site-header mb-4">
-    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+<header class="site-header">
+    <div class="wrap site-header-row">
         <a class="site-name" href="/">Cook With What You Have</a>
-        <nav class="d-flex gap-3">
+        <nav aria-label="Principal">
             <NavLink href="/" Match="NavLinkMatch.All">Cocinar</NavLink>
             <NavLink href="/recipes">Recetas guardadas</NavLink>
         </nav>
     </div>
 </header>
 
-<main class="container pb-5">
+<main>
     @Body
 </main>
+
+<div class="site-border" aria-hidden="true"></div>
 
 <div id="blazor-error-ui" data-nosnippet>
     Ha ocurrido un error inesperado.

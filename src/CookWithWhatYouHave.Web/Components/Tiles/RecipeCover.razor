@@ -1,0 +1,30 @@
+<svg class="tile-cover @Class" viewBox="@($"0 0 {Columns * 100} {Rows * 100}")" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+        <pattern id="@patternId" width="100" height="100" patternUnits="userSpaceOnUse">
+            <g transform="translate(50 50)">
+                <Azulejo Motif="design" Palette="design / Azulejo.MotifCount" />
+            </g>
+        </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="@($"url(#{patternId})")" />
+</svg>
+
+@code {
+    private readonly string patternId = $"azulejo-{Guid.NewGuid():N}";
+    private int design;
+
+    [Parameter, EditorRequired]
+    public Guid RecipeId { get; set; }
+
+    [Parameter]
+    public int Columns { get; set; } = 4;
+
+    [Parameter]
+    public int Rows { get; set; } = 3;
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    protected override void OnParametersSet() =>
+        design = RecipeId.ToByteArray().Sum(value => value) % (Azulejo.MotifCount * Azulejo.Palettes.Length);
+}

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -12,7 +11,6 @@ public partial class SavedRecipes : IAsyncDisposable
     private const int MaxTake = 200;
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-    private static readonly CultureInfo SpanishCulture = CultureInfo.GetCultureInfo("es-ES");
 
     private readonly CancellationTokenSource disposal = new();
     private string? searchText;

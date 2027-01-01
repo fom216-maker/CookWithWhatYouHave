@@ -1,85 +1,92 @@
-﻿@page "/"
+@page "/"
 @inject IHttpClientFactory HttpClientFactory
 
 <PageTitle>Cook With What You Have</PageTitle>
 
-<div class="row g-4">
-    <div class="col-lg-5">
-        <section class="card">
-            <div class="card-body">
-                <h1 class="h3 card-title">Cocina con lo que tienes</h1>
-                <p class="text-secondary">Escribe lo que hay en la nevera. La receta se adapta a una cocina española.</p>
-                <EditForm Model="form" OnValidSubmit="GenerateAsync">
-                    <DataAnnotationsValidator />
-                    <div class="mb-3">
-                        <label class="form-label" for="ingredients">Ingredientes</label>
-                        <InputTextArea id="ingredients" class="form-control" rows="5" @bind-Value="form.Ingredients" />
-                        <ValidationMessage For="() => form.Ingredients" />
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="barcode">Código de barras (opcional)</label>
-                        <InputText id="barcode" class="form-control" inputmode="numeric" @bind-Value="form.Barcode" />
-                        <ValidationMessage For="() => form.Barcode" />
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label" for="method">Modo de cocina</label>
+@if (screen is not null)
+{
+    <div @ref="result" class="result" tabindex="-1">
+        <RecipeScreenView Screen="screen">
+            <TopAction>
+                <button class="link-button" type="button" @onclick="CookAgain">← Cocinar otra cosa</button>
+            </TopAction>
+        </RecipeScreenView>
+    </div>
+}
+else
+{
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Cocina con lo que tienes</h1>
+            <p class="lead-text">Cuéntanos qué hay en la nevera y te proponemos una receta española para hoy.</p>
+
+            <EditForm Model="form" OnValidSubmit="GenerateAsync" class="cook-form">
+                <DataAnnotationsValidator />
+                <div>
+                    <label for="ingredients">Ingredientes</label>
+                    <InputTextArea id="ingredients" class="form-control" rows="3" placeholder="Pan duro, ajo y huevos" @bind-Value="form.Ingredients" />
+                    <ValidationMessage For="() => form.Ingredients" />
+                </div>
+                <div class="cook-form-pair">
+                    <div>
+                        <label for="method">Modo de cocina</label>
                         <InputSelect id="method" class="form-select" @bind-Value="form.CookingMethod">
                             <option value="@CookingMethod.PanOven">Sartén / horno</option>
                             <option value="@CookingMethod.AirFryer">Airfryer</option>
                             <option value="@CookingMethod.PressureCooker">Olla rápida</option>
                         </InputSelect>
                     </div>
-                    <div class="form-check mb-3">
-                        <InputCheckbox id="leftovers" class="form-check-input" @bind-Value="form.UseLeftovers" />
-                        <label class="form-check-label" for="leftovers">Aprovechar sobras</label>
+                    <div>
+                        <label for="barcode">Código de barras (opcional)</label>
+                        <InputText id="barcode" class="form-control" inputmode="numeric" @bind-Value="form.Barcode" />
+                        <ValidationMessage For="() => form.Barcode" />
                     </div>
-                    <button class="btn btn-primary" type="submit" disabled="@(isLoading || !RendererInfo.IsInteractive)">
-                        @(isLoading ? "Generando receta…" : "Generar receta")
-                    </button>
-                    @if (isLoading)
-                    {
-                        <button class="btn btn-outline-secondary ms-2" type="button" @onclick="CancelGeneration">Cancelar</button>
-                    }
-                </EditForm>
-            </div>
-        </section>
-
-        <section class="mt-4">
-            <div class="d-flex justify-content-between align-items-baseline">
-                <h2 class="h5">Recetas recientes</h2>
-                <a href="/recipes">Ver todas</a>
-            </div>
-            @if (recent.Count == 0)
-            {
-                <p class="text-secondary">Cuando generes una receta, quedará guardada aquí.</p>
-            }
-            else
-            {
-                <div class="list-group">
-                    @foreach (var item in recent)
-                    {
-                        <a class="list-group-item list-group-item-action" href="@($"/recipes/{item.Id}")" @key="item.Id">@item.Title</a>
-                    }
                 </div>
-            }
-        </section>
-    </div>
-    <div class="col-lg-7">
-        @if (!string.IsNullOrWhiteSpace(errorMessage))
+                <div class="form-check">
+                    <InputCheckbox id="leftovers" class="form-check-input" @bind-Value="form.UseLeftovers" />
+                    <label class="form-check-label" for="leftovers">Aprovechar sobras</label>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(errorMessage))
+                {
+                    <p class="form-error" role="alert">@errorMessage</p>
+                }
+                @if (isLoading)
+                {
+                    <div class="cook-form-actions">
+                        <TileLoader Text="Buscando recetas, productos y precios…" />
+                        <button class="btn btn-ghost" type="button" @onclick="CancelGeneration">Cancelar</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="cook-form-actions">
+                        <button class="btn btn-gold" type="submit" disabled="@(!RendererInfo.IsInteractive)">Generar receta</button>
+                    </div>
+                }
+            </EditForm>
+        </div>
+        <TileWall />
+    </section>
+
+    <section class="wrap page-section">
+        <div class="section-head">
+            <h2>Recetas recientes</h2>
+            <a href="/recipes">Ver todas</a>
+        </div>
+        @if (recent.Count == 0)
         {
-            <div class="alert alert-danger">@errorMessage</div>
-        }
-        else if (isLoading)
-        {
-            <div class="alert alert-info">Buscando recetas, productos y precios…</div>
-        }
-        else if (screen is null)
-        {
-            <p class="text-secondary">La receta aparecerá aquí.</p>
+            <p class="quiet">Cuando generes una receta, quedará guardada aquí.</p>
         }
         else
         {
-            <RecipeScreenView RecipeId="screen.Id" Blocks="screen.Blocks" />
+            <ul class="recipe-grid">
+                @foreach (var item in recent)
+                {
+                    <li @key="item.Id">
+                        <RecipeCard Recipe="item" />
+                    </li>
+                }
+            </ul>
         }
-    </div>
-</div>
+    </section>
+}

@@ -1,14 +1,28 @@
-<section class="card recipe-hero mb-3">
-    <div class="card-body">
-        <h1 class="card-title h2">@Title</h1>
-        <p class="card-text mb-0">@Summary</p>
+<header class="recipe-hero">
+    <div class="wrap recipe-hero-grid">
+        <div>
+            <div class="recipe-hero-top">@TopAction</div>
+            <h1>@Title</h1>
+            <p class="lead-text">@Summary</p>
+            <FavoriteButton RecipeId="RecipeId" Title="@Title" IsFavorite="IsFavorite" />
+        </div>
+        <RecipeCover RecipeId="RecipeId" Columns="3" Rows="3" Class="recipe-hero-cover" />
     </div>
-</section>
+</header>
 
 @code {
+    [Parameter, EditorRequired]
+    public Guid RecipeId { get; set; }
+
     [Parameter, EditorRequired]
     public string Title { get; set; } = "";
 
     [Parameter, EditorRequired]
     public string Summary { get; set; } = "";
+
+    [Parameter]
+    public bool IsFavorite { get; set; }
+
+    [Parameter]
+    public RenderFragment? TopAction { get; set; }
 }

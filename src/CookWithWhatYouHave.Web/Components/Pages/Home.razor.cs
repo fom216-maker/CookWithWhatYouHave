@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using CookWithWhatYouHave.Contracts;
 using CookWithWhatYouHave.Web.Components.Recipes;
+using Microsoft.AspNetCore.Components;
 
 namespace CookWithWhatYouHave.Web.Components.Pages;
 
@@ -14,6 +15,8 @@ public partial class Home : IAsyncDisposable
     private bool isLoading;
     private string? errorMessage;
     private RecipeScreenResponse? screen;
+    private ElementReference result;
+    private bool showResult;
     private CancellationTokenSource? requestCancellation;
 
     protected override async Task OnInitializedAsync()
@@ -47,6 +50,7 @@ public partial class Home : IAsyncDisposable
             }
 
             screen = await response.Content.ReadFromJsonAsync<RecipeScreenResponse>(JsonOptions, cancellationToken);
+            showResult = screen is not null;
             await LoadRecentAsync();
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && screen is null)
@@ -66,6 +70,21 @@ public partial class Home : IAsyncDisposable
         }
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (showResult && screen is not null)
+        {
+            showResult = false;
+            await result.FocusAsync();
+        }
+    }
+
+    private Task CookAgain()
+    {
+        screen = null;
+        return LoadRecentAsync();
+    }
+
     private void CancelGeneration() => requestCancellation?.Cancel();
 
     private async Task LoadRecentAsync()
@@ -73,7 +92,7 @@ public partial class Home : IAsyncDisposable
         try
         {
             var client = HttpClientFactory.CreateClient("Api");
-            var list = await client.GetFromJsonAsync<RecipeListResponse>("/recipes", JsonOptions);
+            var list = await client.GetFromJsonAsync<RecipeListResponse>("/recipes?take=8", JsonOptions);
             recent.Clear();
             if (list is not null)
             {

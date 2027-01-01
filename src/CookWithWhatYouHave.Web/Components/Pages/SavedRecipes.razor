@@ -4,68 +4,65 @@
 
 <PageTitle>Recetas guardadas</PageTitle>
 
-<h1 class="h3">Recetas guardadas</h1>
+<div class="wrap page-section">
+    <h1 class="page-title">Recetas guardadas</h1>
 
-<form class="input-group my-3" role="search" @onsubmit="SearchAsync">
-    <input class="form-control" type="search" maxlength="200" placeholder="Busca por título o ingrediente"
-           aria-label="Buscar recetas" @bind="searchText" />
-    <button class="btn btn-primary" type="submit" disabled="@(!RendererInfo.IsInteractive)">Buscar</button>
-</form>
+    <div class="recipe-filters">
+        <form role="search" @onsubmit="SearchAsync">
+            <input class="form-control" type="search" maxlength="200" placeholder="Busca por título o ingrediente"
+                   aria-label="Buscar recetas" @bind="searchText" />
+            <button class="btn btn-primary" type="submit" disabled="@(!RendererInfo.IsInteractive)">Buscar</button>
+        </form>
+        <div class="filter-tabs" role="group" aria-label="Qué recetas ver">
+            <button type="button" aria-pressed="@(onlyFavorites ? "false" : "true")" @onclick="() => FilterAsync(false)">Todas</button>
+            <button type="button" aria-pressed="@(onlyFavorites ? "true" : "false")" @onclick="() => FilterAsync(true)">Favoritas</button>
+        </div>
+    </div>
 
-<div class="btn-group mb-3" role="group" aria-label="Qué recetas ver">
-    <button class="btn btn-sm @(onlyFavorites ? "btn-outline-primary" : "btn-primary")" type="button" aria-pressed="@(onlyFavorites ? "false" : "true")"
-            @onclick="() => FilterAsync(false)">Todas</button>
-    <button class="btn btn-sm @(onlyFavorites ? "btn-primary" : "btn-outline-primary")" type="button" aria-pressed="@(onlyFavorites ? "true" : "false")"
-            @onclick="() => FilterAsync(true)">Favoritas</button>
-</div>
-
-@if (!string.IsNullOrWhiteSpace(errorMessage))
-{
-    <div class="alert alert-danger">@errorMessage</div>
-}
-
-@if (list is null)
-{
-    if (isLoading)
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
     {
-        <div class="alert alert-info">Cargando las recetas…</div>
+        <p class="page-error" role="alert">@errorMessage</p>
     }
-}
-else if (list.Items.Count == 0)
-{
-    <p class="text-secondary">
-        @EmptyMessage
-    </p>
-}
-else
-{
-    <p class="text-secondary">Mostrando @list.Items.Count de @list.Total</p>
-    <ul class="list-group">
-        @foreach (var item in list.Items)
+
+    @if (list is null)
+    {
+        if (isLoading)
         {
-            <li class="list-group-item d-flex flex-wrap align-items-center gap-2" @key="item.Id">
-                <div class="flex-grow-1">
-                    <a href="@($"/recipes/{item.Id}")">@item.Title</a>
-                    <div class="small text-secondary">@item.CreatedAt.ToLocalTime().ToString("d 'de' MMMM 'de' yyyy", SpanishCulture)</div>
-                </div>
-                <FavoriteButton RecipeId="item.Id" Title="@item.Title" IsFavorite="item.IsFavorite"
-                                Changed="FavoriteChangedAsync" Failed="FavoriteFailed" />
-                @if (confirmingId == item.Id)
-                {
-                    <span>¿Borrar esta receta?</span>
-                    <button class="btn btn-sm btn-danger" type="button" disabled="@isLoading" @onclick="() => DeleteAsync(item.Id)">Sí, borrar</button>
-                    <button class="btn btn-sm btn-outline-secondary" type="button" disabled="@isLoading" @onclick="() => confirmingId = null">No</button>
-                }
-                else
-                {
-                    <button class="btn btn-sm btn-outline-danger" type="button" aria-label="@($"Borrar {item.Title}")"
-                            @onclick="() => confirmingId = item.Id">Borrar</button>
-                }
-            </li>
+            <TileLoader Text="Cargando las recetas…" />
         }
-    </ul>
-    @if (list.Items.Count < list.Total && take < MaxTake)
-    {
-        <button class="btn btn-outline-primary mt-3" type="button" disabled="@isLoading" @onclick="ShowMoreAsync">Ver más</button>
     }
-}
+    else if (list.Items.Count == 0)
+    {
+        <p class="quiet">@EmptyMessage</p>
+    }
+    else
+    {
+        <p class="quiet">Mostrando @list.Items.Count de @list.Total</p>
+        <ul class="recipe-grid">
+            @foreach (var item in list.Items)
+            {
+                <li @key="item.Id">
+                    <RecipeCard Recipe="item" FavoriteChanged="FavoriteChangedAsync" FavoriteFailed="FavoriteFailed">
+                        <div class="recipe-card-actions">
+                            @if (confirmingId == item.Id)
+                            {
+                                <span>¿Borrar esta receta?</span>
+                                <button class="link-button danger" type="button" disabled="@isLoading" @onclick="() => DeleteAsync(item.Id)">Sí, borrar</button>
+                                <button class="link-button" type="button" disabled="@isLoading" @onclick="() => confirmingId = null">No</button>
+                            }
+                            else
+                            {
+                                <button class="link-button" type="button" aria-label="@($"Borrar {item.Title}")"
+                                        @onclick="() => confirmingId = item.Id">Borrar</button>
+                            }
+                        </div>
+                    </RecipeCard>
+                </li>
+            }
+        </ul>
+        @if (list.Items.Count < list.Total && take < MaxTake)
+        {
+            <button class="btn btn-outline-primary show-more" type="button" disabled="@isLoading" @onclick="ShowMoreAsync">Ver más</button>
+        }
+    }
+</div>

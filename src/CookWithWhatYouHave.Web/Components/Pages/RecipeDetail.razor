@@ -3,26 +3,27 @@
 
 <PageTitle>@(screen?.Title ?? "Receta")</PageTitle>
 
-<a class="d-inline-block mb-3" href="/recipes">← Volver a recetas guardadas</a>
-
-@if (isLoading)
+@if (screen is not null)
 {
-    <div class="alert alert-info">Cargando la receta…</div>
-}
-else if (!string.IsNullOrWhiteSpace(errorMessage))
-{
-    <div class="alert alert-danger">@errorMessage</div>
-}
-else if (screen is null)
-{
-    <p class="text-secondary">No hay una receta para mostrar.</p>
+    <RecipeScreenView Screen="screen">
+        <TopAction>
+            <a href="/recipes">← Volver a recetas guardadas</a>
+        </TopAction>
+    </RecipeScreenView>
 }
 else
 {
-    <div class="mb-3">
-        <FavoriteButton RecipeId="screen.Id" Title="@screen.Title" IsFavorite="screen.IsFavorite" />
+    <div class="wrap page-section">
+        @if (isLoading)
+        {
+            <TileLoader Text="Cargando la receta…" />
+        }
+        else
+        {
+            <h1 class="page-title">@(errorMessage ?? "No hay una receta para mostrar.")</h1>
+            <a href="/recipes">Volver a recetas guardadas</a>
+        }
     </div>
-    <RecipeScreenView RecipeId="screen.Id" Blocks="screen.Blocks" />
 }
 
 @code {

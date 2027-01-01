@@ -1,0 +1,18 @@
+<p class="tile-loader" role="status">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+        @for (var index = 0; index < 4; index++)
+        {
+            <svg x="@(index % 2 * 100)" y="@(index / 2 * 100)" width="100" height="100" viewBox="-50 -50 100 100">
+                <g class="tile-turn">
+                    <Azulejo Motif="2" Palette="@(index is 0 or 3 ? 1 : 2)" />
+                </g>
+            </svg>
+        }
+    </svg>
+    <span>@Text</span>
+</p>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Text { get; set; } = "";
+}

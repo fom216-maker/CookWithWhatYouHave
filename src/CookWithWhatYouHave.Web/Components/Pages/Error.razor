@@ -3,15 +3,17 @@
 
 <PageTitle>Error</PageTitle>
 
-<h1 class="h3">Ha ocurrido un error</h1>
-<p>No se ha podido completar la operación. Inténtalo de nuevo.</p>
+<div class="wrap page-section">
+    <h1 class="page-title">Ha ocurrido un error</h1>
+    <p>No se ha podido completar la operación. Inténtalo de nuevo.</p>
 
-@if (ShowRequestId)
-{
-    <p class="text-secondary">Código del error: <code>@RequestId</code></p>
-}
+    @if (ShowRequestId)
+    {
+        <p class="text-secondary">Código del error: <code>@RequestId</code></p>
+    }
 
-<a href="/">Volver al inicio</a>
+    <a href="/">Volver al inicio</a>
+</div>
 
 @code{
     [CascadingParameter]

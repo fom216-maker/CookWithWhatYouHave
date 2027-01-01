@@ -1,9 +1,15 @@
 @inject IHttpClientFactory HttpClientFactory
 
-<button class="btn btn-sm @(isFavorite ? "btn-primary" : "btn-outline-primary")" type="button"
+<button class="favorite-button @(Compact ? "compact" : null)" type="button"
         aria-pressed="@(isFavorite ? "true" : "false")" aria-label="@($"Favorita: {Title}")"
         disabled="@isSaving" @onclick="ToggleAsync">
-    @(isFavorite ? "♥ Favorita" : "♡ Favorita")
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 20.5C5.5 16 2.5 12.5 2.5 8.7A5 5 0 0 1 12 6.6a5 5 0 0 1 9.5 2.1c0 3.8-3 7.3-9.5 11.8Z" />
+    </svg>
+    @if (!Compact)
+    {
+        <span>@(isFavorite ? "En favoritas" : "Guardar en favoritas")</span>
+    }
 </button>
 
 @code {
@@ -19,6 +25,9 @@
 
     [Parameter]
     public bool IsFavorite { get; set; }
+
+    [Parameter]
+    public bool Compact { get; set; }
 
     [Parameter]
     public EventCallback<bool> Changed { get; set; }

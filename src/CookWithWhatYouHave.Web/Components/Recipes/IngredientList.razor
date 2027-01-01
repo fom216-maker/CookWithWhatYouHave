@@ -2,58 +2,52 @@
 @inject IJSRuntime JS
 @inject RecipeMarks Marks
 
-<section class="card mb-3">
-    <div class="card-body">
-        <h2 class="h5 card-title">Ingredientes</h2>
-        <div class="row g-3">
-            <div class="col-md-6">
-                <h3 class="h6">Ya los tienes</h3>
-                @if (Used.Count == 0)
-                {
-                    <p class="text-secondary mb-0">Ninguno indicado.</p>
-                }
-                else
-                {
-                    <ul class="mb-0">
-                        @foreach (var item in Used)
-                        {
-                            <li>@item</li>
-                        }
-                    </ul>
-                }
-            </div>
-            <div class="col-md-6">
-                <h3 class="h6">Lista de la compra</h3>
-                @if (Missing.Count == 0)
-                {
-                    <p class="text-secondary mb-0">No falta nada.</p>
-                }
-                else
-                {
-                    @for (var index = 0; index < Missing.Count; index++)
-                    {
-                        var position = index;
-                        <div class="form-check" @key="position">
-                            <input id="@($"{idPrefix}-{position}")" class="form-check-input" type="checkbox"
-                                   checked="@bought.Contains(position)" @onchange="() => ToggleAsync(position)" />
-                            <label class="form-check-label @(bought.Contains(position) ? "text-decoration-line-through text-secondary" : null)"
-                                   for="@($"{idPrefix}-{position}")">@Missing[position]</label>
-                        </div>
-                    }
-                    @if (bought.Count == Missing.Count)
-                    {
-                        <p class="text-success mt-2 mb-0">Ya lo tienes todo.</p>
-                    }
-                    else
-                    {
-                        <button class="btn btn-sm btn-outline-primary mt-2" type="button" @onclick="CopyPendingAsync">Copiar lo que falta</button>
-                    }
-                    @if (copyMessage is not null)
-                    {
-                        <p class="text-secondary mt-2 mb-0" role="status">@copyMessage</p>
-                    }
-                }
-            </div>
-        </div>
-    </div>
+<section class="panel">
+    <h2>Lista de la compra</h2>
+    @if (Missing.Count == 0)
+    {
+        <p class="quiet">No te falta nada.</p>
+    }
+    else
+    {
+        <ul class="shopping-list">
+            @for (var index = 0; index < Missing.Count; index++)
+            {
+                var position = index;
+                var isBought = bought.Contains(position);
+                <li class="form-check @(isBought ? "done" : null)" @key="position">
+                    <input id="@($"{idPrefix}-{position}")" class="form-check-input" type="checkbox"
+                           checked="@isBought" @onchange="() => ToggleAsync(position)" />
+                    <label class="form-check-label" for="@($"{idPrefix}-{position}")">@Missing[position]</label>
+                </li>
+            }
+        </ul>
+        @if (bought.Count == Missing.Count)
+        {
+            <p class="quiet">Ya lo tienes todo.</p>
+        }
+        else
+        {
+            <button class="btn btn-outline-primary" type="button" @onclick="CopyPendingAsync">Copiar lo que falta</button>
+        }
+        @if (copyMessage is not null)
+        {
+            <p class="quiet copy-message" role="status">@copyMessage</p>
+        }
+    }
+
+    <h3>Ya lo tienes en casa</h3>
+    @if (Used.Count == 0)
+    {
+        <p class="quiet">Ninguno indicado.</p>
+    }
+    else
+    {
+        <ul class="ruled-list">
+            @foreach (var item in Used)
+            {
+                <li>@item</li>
+            }
+        </ul>
+    }
 </section>

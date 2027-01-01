@@ -1,49 +1,49 @@
 @inject RecipeMarks Marks
 
-<section class="card mb-3">
-    <div class="card-body">
-        <h2 class="h5 card-title">Pasos</h2>
-        @if (Steps.Count == 0)
+<section>
+    <div class="section-head">
+        <h2>Pasos</h2>
+        @if (done.Count > 0)
         {
-            <p class="text-secondary mb-0">Esta receta no tiene pasos.</p>
-        }
-        else
-        {
-            <div class="d-flex align-items-center gap-2 mb-3">
-                <progress class="flex-grow-1" max="@Steps.Count" value="@done.Count" aria-label="Pasos hechos"></progress>
-                <span class="text-secondary">@done.Count de @Steps.Count</span>
-                @if (done.Count > 0)
-                {
-                    <button class="btn btn-sm btn-outline-secondary" type="button" @onclick="ResetAsync">Reiniciar</button>
-                }
-            </div>
-            <ol class="list-group list-group-numbered">
-                @for (var index = 0; index < Steps.Count; index++)
-                {
-                    var position = index;
-                    var step = Steps[position];
-                    var isDone = done.Contains(position);
-                    <li class="list-group-item d-flex gap-2 @(isDone ? "text-secondary" : null)" @key="position">
-                        <label class="flex-grow-1" for="@($"{idPrefix}-{position}")">
-                            <span class="d-block @(isDone ? "text-decoration-line-through" : null)">@step.Instruction</span>
-                            @if (!string.IsNullOrWhiteSpace(step.Temperature) || !string.IsNullOrWhiteSpace(step.Duration))
-                            {
-                                <span class="d-block text-secondary">
-                                    @string.Join(" · ", new[] { step.Temperature, step.Duration }.Where(text => !string.IsNullOrWhiteSpace(text)))
-                                </span>
-                            }
-                        </label>
-                        <input id="@($"{idPrefix}-{position}")" class="form-check-input flex-shrink-0" type="checkbox"
-                               checked="@isDone" @onchange="() => ToggleAsync(position)" />
-                    </li>
-                }
-            </ol>
-            @if (done.Count == Steps.Count)
-            {
-                <p class="text-success mt-3 mb-0">¡Receta terminada, buen provecho!</p>
-            }
+            <button class="link-button" type="button" @onclick="ResetAsync">Empezar de nuevo</button>
         }
     </div>
+    @if (Steps.Count == 0)
+    {
+        <p class="quiet">Esta receta no tiene pasos.</p>
+    }
+    else
+    {
+        <div class="step-progress">
+            <progress max="@Steps.Count" value="@done.Count" aria-label="Pasos hechos"></progress>
+            <span>@done.Count de @Steps.Count</span>
+        </div>
+        <ol class="steps">
+            @for (var index = 0; index < Steps.Count; index++)
+            {
+                var position = index;
+                var step = Steps[position];
+                var isDone = done.Contains(position);
+                var details = string.Join(" · ", new[] { step.Temperature, step.Duration }.Where(text => !string.IsNullOrWhiteSpace(text)));
+                <li class="@(isDone ? "done" : null)" @key="position">
+                    <span class="step-number" aria-hidden="true">@(position + 1)</span>
+                    <label for="@($"{idPrefix}-{position}")">
+                        <span class="step-text">@step.Instruction</span>
+                        @if (details.Length > 0)
+                        {
+                            <span class="quiet">@details</span>
+                        }
+                    </label>
+                    <input id="@($"{idPrefix}-{position}")" class="form-check-input" type="checkbox"
+                           checked="@isDone" @onchange="() => ToggleAsync(position)" />
+                </li>
+            }
+        </ol>
+        @if (done.Count == Steps.Count)
+        {
+            <p class="steps-finished" role="status">Receta terminada. ¡Buen provecho!</p>
+        }
+    }
 </section>
 
 @code {

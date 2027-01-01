@@ -1,0 +1,29 @@
+<article class="recipe-card">
+    <a class="recipe-card-link" href="@($"/recipes/{Recipe.Id}")">
+        <span class="recipe-card-cover"><RecipeCover RecipeId="Recipe.Id" /></span>
+        <h3>@Recipe.Title</h3>
+    </a>
+    <p class="recipe-card-date">@Recipe.CreatedAt.ToLocalTime().ToString("d 'de' MMMM 'de' yyyy", SpanishCulture)</p>
+    <div class="recipe-card-favorite">
+        <FavoriteButton RecipeId="Recipe.Id" Title="@Recipe.Title" IsFavorite="Recipe.IsFavorite" Compact="true"
+                        Changed="FavoriteChanged" Failed="FavoriteFailed" />
+    </div>
+    @ChildContent
+</article>
+
+@code {
+    private static readonly System.Globalization.CultureInfo SpanishCulture =
+        System.Globalization.CultureInfo.GetCultureInfo("es-ES");
+
+    [Parameter, EditorRequired]
+    public RecipeListItemResponse Recipe { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<bool> FavoriteChanged { get; set; }
+
+    [Parameter]
+    public EventCallback FavoriteFailed { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}
