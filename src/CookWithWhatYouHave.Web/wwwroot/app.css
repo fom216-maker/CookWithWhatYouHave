@@ -1,3 +1,13 @@
+:root {
+    --olive: #4a6428;
+    --olive-dark: #384d1d;
+    --olive-soft: #e6ecd9;
+    --bs-link-color-rgb: 74, 100, 40;
+    --bs-link-hover-color-rgb: 56, 77, 29;
+    --bs-border-color: #e3d9cc;
+    --bs-border-radius: 0.5rem;
+}
+
 body {
     margin: 0;
     font-family: "Segoe UI", sans-serif;
@@ -9,6 +19,84 @@ body {
 
 h1:focus {
     outline: none;
+}
+
+.site-header {
+    background: var(--olive);
+}
+
+    .site-header a {
+        color: #fff;
+        text-decoration: none;
+    }
+
+        .site-header a:hover {
+            text-decoration: underline;
+        }
+
+    .site-header .site-name {
+        font-size: 1.25rem;
+        font-weight: 600;
+    }
+
+    .site-header nav .active {
+        text-decoration: underline;
+        text-underline-offset: 0.35rem;
+    }
+
+.card {
+    --bs-card-border-color: var(--bs-border-color);
+}
+
+.recipe-hero {
+    --bs-card-bg: var(--olive-soft);
+    --bs-card-border-color: transparent;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--olive);
+    --bs-btn-border-color: var(--olive);
+    --bs-btn-hover-bg: var(--olive-dark);
+    --bs-btn-hover-border-color: var(--olive-dark);
+    --bs-btn-active-bg: var(--olive-dark);
+    --bs-btn-active-border-color: var(--olive-dark);
+    --bs-btn-disabled-bg: var(--olive);
+    --bs-btn-disabled-border-color: var(--olive);
+    --bs-btn-focus-shadow-rgb: 74, 100, 40;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--olive);
+    --bs-btn-border-color: var(--olive);
+    --bs-btn-hover-bg: var(--olive);
+    --bs-btn-hover-border-color: var(--olive);
+    --bs-btn-active-bg: var(--olive-dark);
+    --bs-btn-active-border-color: var(--olive-dark);
+    --bs-btn-disabled-color: var(--olive);
+    --bs-btn-disabled-border-color: var(--olive);
+    --bs-btn-focus-shadow-rgb: 74, 100, 40;
+}
+
+.alert-info {
+    --bs-alert-color: var(--olive-dark);
+    --bs-alert-bg: var(--olive-soft);
+    --bs-alert-border-color: transparent;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--olive);
+    box-shadow: 0 0 0 0.2rem rgba(74, 100, 40, 0.25);
+}
+
+.form-check-input:checked {
+    background-color: var(--olive);
+    border-color: var(--olive);
+}
+
+progress {
+    accent-color: var(--olive);
 }
 
 .valid.modified:not([type=checkbox]) {

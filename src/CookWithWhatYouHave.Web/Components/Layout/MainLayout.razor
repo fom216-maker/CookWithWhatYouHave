@@ -1,8 +1,12 @@
 ﻿@inherits LayoutComponentBase
 
-<header class="navbar bg-body-tertiary border-bottom mb-4">
-    <div class="container">
-        <a class="navbar-brand" href="/">Cook With What You Have</a>
+<header class="site-header mb-4">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+        <a class="site-name" href="/">Cook With What You Have</a>
+        <nav class="d-flex gap-3">
+            <NavLink href="/" Match="NavLinkMatch.All">Cocinar</NavLink>
+            <NavLink href="/recipes">Recetas guardadas</NavLink>
+        </nav>
     </div>
 </header>
 
