@@ -1,7 +1,9 @@
 @page "/recipes/{Id:guid}"
 @inject IHttpClientFactory HttpClientFactory
 
-<PageTitle>Receta</PageTitle>
+<PageTitle>@(screen?.Title ?? "Receta")</PageTitle>
+
+<a class="d-inline-block mb-3" href="/recipes">← Volver a recetas guardadas</a>
 
 @if (isLoading)
 {
