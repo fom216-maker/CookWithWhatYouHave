@@ -9,29 +9,38 @@
             <div class="card-body">
                 <h1 class="h3 card-title">Cocina con lo que tienes</h1>
                 <p class="text-secondary">Escribe lo que hay en la nevera. La receta se adapta a una cocina española.</p>
-                <div class="mb-3">
-                    <label class="form-label" for="ingredients">Ingredientes</label>
-                    <textarea id="ingredients" class="form-control" rows="5" @bind="ingredients" @bind:event="oninput"></textarea>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="barcode">Código de barras</label>
-                    <input id="barcode" class="form-control" @bind="barcode" @bind:event="oninput" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="method">Modo de cocina</label>
-                    <select id="method" class="form-select" @bind="cookingMethod">
-                        <option value="@CookingMethod.PanOven">Sartén / horno</option>
-                        <option value="@CookingMethod.AirFryer">Airfryer</option>
-                        <option value="@CookingMethod.PressureCooker">Olla rápida</option>
-                    </select>
-                </div>
-                <div class="form-check mb-3">
-                    <input id="leftovers" class="form-check-input" type="checkbox" @bind="useLeftovers" />
-                    <label class="form-check-label" for="leftovers">Aprovechar sobras</label>
-                </div>
-                <button class="btn btn-primary" type="button" disabled="@isLoading" @onclick="GenerateAsync">
-                    @(isLoading ? "Generando receta…" : "Generar receta")
-                </button>
+                <EditForm Model="form" OnValidSubmit="GenerateAsync">
+                    <DataAnnotationsValidator />
+                    <div class="mb-3">
+                        <label class="form-label" for="ingredients">Ingredientes</label>
+                        <InputTextArea id="ingredients" class="form-control" rows="5" @bind-Value="form.Ingredients" />
+                        <ValidationMessage For="() => form.Ingredients" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="barcode">Código de barras (opcional)</label>
+                        <InputText id="barcode" class="form-control" inputmode="numeric" @bind-Value="form.Barcode" />
+                        <ValidationMessage For="() => form.Barcode" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="method">Modo de cocina</label>
+                        <InputSelect id="method" class="form-select" @bind-Value="form.CookingMethod">
+                            <option value="@CookingMethod.PanOven">Sartén / horno</option>
+                            <option value="@CookingMethod.AirFryer">Airfryer</option>
+                            <option value="@CookingMethod.PressureCooker">Olla rápida</option>
+                        </InputSelect>
+                    </div>
+                    <div class="form-check mb-3">
+                        <InputCheckbox id="leftovers" class="form-check-input" @bind-Value="form.UseLeftovers" />
+                        <label class="form-check-label" for="leftovers">Aprovechar sobras</label>
+                    </div>
+                    <button class="btn btn-primary" type="submit" disabled="@(isLoading || !RendererInfo.IsInteractive)">
+                        @(isLoading ? "Generando receta…" : "Generar receta")
+                    </button>
+                    @if (isLoading)
+                    {
+                        <button class="btn btn-outline-secondary ms-2" type="button" @onclick="CancelGeneration">Cancelar</button>
+                    }
+                </EditForm>
             </div>
         </section>
 

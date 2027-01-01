@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using CookWithWhatYouHave.Contracts;
+using CookWithWhatYouHave.Web.Components.Recipes;
 
 namespace CookWithWhatYouHave.Web.Components.Pages;
 
@@ -9,10 +10,7 @@ public partial class Home : IAsyncDisposable
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     private readonly List<RecipeListItemResponse> recent = [];
-    private string ingredients = "";
-    private string barcode = "";
-    private bool useLeftovers;
-    private CookingMethod cookingMethod = CookingMethod.PanOven;
+    private readonly RecipeFormModel form = new();
     private bool isLoading;
     private string? errorMessage;
     private RecipeScreenResponse? screen;
@@ -38,13 +36,7 @@ public partial class Home : IAsyncDisposable
             var client = HttpClientFactory.CreateClient("Api");
             using var response = await client.PostAsJsonAsync(
                 "/recipes/generate",
-                new GenerateRecipeRequest
-                {
-                    Ingredients = ingredients,
-                    UseLeftovers = useLeftovers,
-                    CookingMethod = cookingMethod,
-                    Barcode = string.IsNullOrWhiteSpace(barcode) ? null : barcode.Trim()
-                },
+                form.ToRequest(),
                 JsonOptions,
                 cancellationToken);
 
@@ -56,6 +48,10 @@ public partial class Home : IAsyncDisposable
 
             screen = await response.Content.ReadFromJsonAsync<RecipeScreenResponse>(JsonOptions, cancellationToken);
             await LoadRecentAsync();
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && screen is null)
+        {
+            errorMessage = "La receta está tardando demasiado. Inténtalo de nuevo.";
         }
         catch (OperationCanceledException)
         {
@@ -69,6 +65,8 @@ public partial class Home : IAsyncDisposable
             isLoading = false;
         }
     }
+
+    private void CancelGeneration() => requestCancellation?.Cancel();
 
     private async Task LoadRecentAsync()
     {
